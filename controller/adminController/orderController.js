@@ -67,6 +67,8 @@ const updateOrderStatus = async(req,res)=>{
     const orderId = req.params.orderId;
     const status = req.body.status
     const cancelAt = req.body.cancelAt
+    console.log("status:",status,"cancelAt:",cancelAt,"orderId:",orderId);
+    
 
     try {
         if(!orderId){
@@ -78,15 +80,29 @@ const updateOrderStatus = async(req,res)=>{
         if(!order){
             return res.status(400).json({success:false,message:"No order found with this OrderId."})
         }
-        order.products.forEach(p=>{
-          p.status = "Delivered"
-        })
+
+    
         if(status === "Delivered"){
             order.paymentStatus = "Success"
         }
 
         order.status = status;
-        if(cancelAt){
+
+        if(order.status === "Delivered"){
+            order.products.forEach(p=>{
+                if(p.status !== "Cancelled"){
+                    p.status = "Delivered"
+                }
+                
+            })
+        }   
+        if(order.status === "Cancelled"){
+            order.products.forEach(p=>{
+                p.status = "Cancelled"
+            })
+        }
+
+        if(cancelAt){ 
             order.cancelAt = cancelAt;
         }
         await order.save();
