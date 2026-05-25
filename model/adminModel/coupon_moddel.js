@@ -30,7 +30,7 @@ const couponSchema = new mongoose.Schema({
     },
     maxDiscountLimit: {
         type: Number,
-        default: null //this Maximum discount allowed only for percentage type
+        default: null //this Maximum discoungit allowed only for percentage type
     },
     expiryDate: {
         type: Date,
