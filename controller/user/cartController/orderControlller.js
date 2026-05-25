@@ -109,8 +109,8 @@ const create_order = async (req,res)=>{
 
         if(couponCode){
             const coupon = await Coupons.findOne({ code: couponCode })
-            if(!coupon){
-                return res.status(404).json({ success: false, message: "Your Coupon code is not found." });
+            if (new Date(coupon.expiryDate) < new Date()) {
+                return res.status(400).json({ success: false, message: "Coupon expired" });
             }
             const userUsageIndex = coupon.usersUsed.findIndex(entry => entry.userId.toString() === userId.toString());
             

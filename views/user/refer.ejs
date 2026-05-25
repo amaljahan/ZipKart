@@ -1,0 +1,148 @@
+<% include partials/header %>
+
+<div class="container" style="margin-top:120px; margin-bottom:80px;">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h3 class="mb-0 text-primary">Invite & Earn</h3>
+              <small class="text-muted">Share your referral link with friends and earn rewards.</small>
+            </div>
+            <div class="text-end">
+              <h5 class="mb-0">Wallet</h5>
+              <div class="text-success fw-bold">₹<%= typeof referralRewards !== 'undefined' ? referralRewards : 0 %></div>
+            </div>
+          </div>
+
+          <div class="bg-light rounded p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted">Your referral code</small>
+                <h4 class="mb-0"> <span id="refCode" class="me-2"><%= referralCode || '—' %></span>
+                  <button id="copyCodeBtn" class="btn btn-outline-primary btn-sm">Copy</button>
+                </h4>
+                <small class="text-muted">Or share your referral link</small>
+                <div class="mt-2">
+                  <input id="refLink" class="form-control form-control-sm" readonly value="<%= referralUrl || '#' %>">
+                </div>
+              </div>
+              <div class="text-center">
+                <div class="mb-2">Share</div>
+                <div class="d-flex gap-2 justify-content-end">
+                  <button class="btn btn-sm btn-outline-primary" id="shareBtn"><i class="fa-solid fa-share"></i> Share</button>
+                  <a id="tw" class="btn btn-sm btn-outline-info" href="#"><i class="fab fa-twitter"></i></a>
+                  <a id="wa" class="btn btn-sm btn-outline-success" href="#"><i class="fab fa-whatsapp"></i></a>
+                  <a id="fb" class="btn btn-sm btn-outline-primary" href="#"><i class="fab fa-facebook-f"></i></a>
+                </div>
+                <small class="text-muted d-block mt-2">Friends get signup bonus; you get credit on their first purchase.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <h5>How it works</h5>
+              <ol>
+                <li>Share your code/link with friends.</li>
+                <li>Friend signs up using your code.</li>
+                <li>You receive reward after their first purchase.</li>
+              </ol>
+            </div>
+            <div class="col-md-6">
+              <h5>Benefits</h5>
+              <ul>
+                <li>Referral bonus credited to your wallet.</li>
+                <li>Stackable with site promotions.</li>
+                <li>View history below for details.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="card shadow-sm mt-4">
+        <div class="card-body p-3">
+          <h5 class="mb-3">Referral History</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Referred User</th>
+                  <th>Reward</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (Array.isArray(referrals) && referrals.length) { %>
+                  <% referrals.forEach(function(r, idx){ %>
+                    <tr>
+                      <td><%= idx + 1 %></td>
+                      <td><%= r.referredUserName || r.referredUserEmail || '—' %></td>
+                      <td>₹<%= r.rewardAmount %></td>
+                      <td>
+                        <% if (r.rewardStatus === 'completed') { %>
+                          <span class="badge bg-success">Completed</span>
+                        <% } else { %>
+                          <span class="badge bg-warning text-dark">Pending</span>
+                        <% } %>
+                      </td>
+                      <td><%= new Date(r.createdAt).toLocaleDateString() %></td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="5" class="text-center text-muted">No referral activity yet.</td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Copy referral code
+  document.getElementById('copyCodeBtn').addEventListener('click', function(){
+    const code = document.getElementById('refCode').innerText.trim();
+    if(!code || code === '—') return;
+    navigator.clipboard.writeText(code).then(()=>{
+      Swal.fire({icon:'success', title:'Copied', text: 'Referral code copied to clipboard', timer:1200, showConfirmButton:false});
+    }).catch(()=>{
+      Swal.fire({icon:'error', title:'Error', text: 'Unable to copy'});
+    });
+  });
+
+  // Share using Web Share API if available
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    const url = document.getElementById('refLink').value;
+    if (navigator.share) {
+      navigator.share({ title: 'Join ZipKart', text: 'Sign up using my referral!', url })
+        .catch(()=>{});
+      return;
+    }
+    // fallback: open link copy modal
+    navigator.clipboard.writeText(url).then(()=>{
+      Swal.fire({icon:'success', title:'Link Copied', text:'Referral link copied to clipboard', timer:1200, showConfirmButton:false});
+    });
+  });
+
+  // Social buttons (populate share URLs)
+  (function(){
+    const url = encodeURIComponent(document.getElementById('refLink').value || window.location.href);
+    const text = encodeURIComponent('Join me on ZipKart — use my referral!');
+    document.getElementById('tw').href = `https://twitter.com/intent/tweet?url=${url}&text=${text}`;
+    document.getElementById('wa').href = `https://wa.me/?text=${text}%20${url}`;
+    document.getElementById('fb').href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+  })();
+</script>
+
+<% include partials/footer %>

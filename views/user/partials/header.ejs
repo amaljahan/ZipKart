@@ -14,7 +14,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Raleway:wght@600;800&display=swap" rel="stylesheet"> 
 
         <!-- Icon Font Stylesheet -->
-        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
         <!-- Libraries Stylesheet -->
@@ -88,8 +88,6 @@
 
 
 
-                            <button onclick="simulateLogin()" class="btn btn-md px-3 py-2 rounded" style="background-color: rgb(0, 255, 123); color:black;">Simulate Login</button>
-                            <button onclick="currentPage()" class="btn btn-md px-3 py-2 rounded" style="background-color: rgb(52, 107, 79); color:black;">Current Page</button>
                             
                             <script>
                                 function simulateLogin() {
@@ -139,6 +137,11 @@
                                 
                             <a href="/zipkart/user/<%= session.userId %>/cart" class="position-relative me-4 my-auto">
                                 <i class="fa fa-shopping-bag fa-2x text-warning"></i>
+                                <!-- <span class="position-absolute bg-secondary rounded-circle d-flex align-items-center justify-content-center text-dark px-1" style="top: -5px; left: 15px; height: 20px; min-width: 20px;">3</span> -->
+                            </a>
+
+                            <a href="/zipkart/user/<%= session.userId %>/referral" class="position-relative me-4 my-auto">
+                                <i class="fas fa-2x fa-gift" style="color: #ff0000;"></i>
                                 <!-- <span class="position-absolute bg-secondary rounded-circle d-flex align-items-center justify-content-center text-dark px-1" style="top: -5px; left: 15px; height: 20px; min-width: 20px;">3</span> -->
                             </a>
 

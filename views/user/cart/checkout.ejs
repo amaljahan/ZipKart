@@ -270,7 +270,8 @@
                                                 data-discountType="<%= coupon.discountType %>"
                                                 data-discountValue="<%= coupon.discountValue %>"
                                                 data-maxDiscount="<%= coupon.maxDiscountLimit %>"
-                                                data-minPurchase="<%= coupon.minPurchaseAmount %>">
+                                                data-minPurchase="<%= coupon.minPurchaseAmount %>"
+                                                data-expiryDate="<%= coupon.expiryDate %>">
                                                 <%= coupon.code %> - <%= coupon.discountType === 'percentage' ? coupon.discountValue + '% off' : '₹' + coupon.discountValue %>
                                                 <% if (coupon.maxDiscountLimit) { %> (Max: ₹<%= coupon.maxDiscountLimit %>) <% } %>
                                             </option>
@@ -450,7 +451,7 @@ function showCouponMessage(message, isSuccess) {
 function applyCoupon() {
     // Clear manual coupon input when using dropdown
     couponCodeInput.value = '';
-    
+
     const selectedOption = couponSelect.options[couponSelect.selectedIndex];
 
     if (!couponSelect.value) {
@@ -462,6 +463,17 @@ function applyCoupon() {
     const discountValue = parseFloat(selectedOption.getAttribute('data-discountValue'));
     const maxDiscount = parseFloat(selectedOption.getAttribute('data-maxDiscount')) || Infinity;
     const minPurchase = parseFloat(selectedOption.getAttribute('data-minPurchase'));
+    const expiryDate = new Date(selectedOption.getAttribute('data-expirydate'));
+
+  
+         if (expiryDate < new Date()) {
+            showCouponMessage('The coupon is Expired try with new one.', false);
+            return;
+        }
+
+
+
+
 
     const discount = calculateDiscount(couponSelect.value, discountType, discountValue, maxDiscount, minPurchase);
     if (discount > 0) {

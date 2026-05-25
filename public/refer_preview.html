@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ZipKart — Refer & Earn (Preview)</title>
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <!-- Bootstrap CSS (CDN for standalone preview) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Optional site styles (kept if you run through server) -->
+    <link href="/css/css/style.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+      body { padding-top: 120px; background:#f8f9fb; }
+      .card { border-radius:12px; }
+      .btn-outline-primary { border-color:#2b8cff; color:#2b8cff; }
+      .btn-outline-primary:hover { background:#2b8cff; color:#fff; }
+    </style>
+    
+  </head>
+  <body>
+
+    <!-- Header (static preview) -->
+    <div class="container-fluid fixed-top bg-white shadow-sm">
+      <div class="container topbar bg-primary d-none d-lg-block">
+        <div class="d-flex justify-content-between py-1">
+          <div class="top-info ps-2"></div>
+          <div class="top-link pe-2 text-white small">Privacy Policy / Terms / Refunds</div>
+        </div>
+      </div>
+      <div class="container px-0 bg-white">
+        <nav class="navbar navbar-light bg-white navbar-expand-xl py-3">
+          <a href="#" class="navbar-brand"><h1 class="text-primary display-6">ZipKart</h1></a>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav mx-auto">
+              <a href="#" class="nav-item nav-link active">Home</a>
+              <a href="#" class="nav-item nav-link">Shop</a>
+            </div>
+            <div class="d-flex align-items-center">
+              <a href="#" class="position-relative me-4 my-auto"><i class="fa fa-heart fa-2x text-danger"></i></a>
+              <a href="#" class="position-relative me-4 my-auto"><i class="fa fa-shopping-bag fa-2x text-warning"></i></a>
+              <a href="#" class="position-relative me-4 my-auto"><i class="fas fa-2x fa-gift text-danger"></i></a>
+              <a href="#" class="me-3"><i class="fas fa-user fa-2x text-primary"></i></a>
+              <span class="me-2">DemoUser</span>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Referral preview content -->
+    <div class="container" style="margin-bottom:80px;">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card shadow-sm">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h3 class="mb-0 text-primary">Invite & Earn</h3>
+                  <small class="text-muted">Share your referral link with friends and earn rewards.</small>
+                </div>
+                <div class="text-end">
+                  <h5 class="mb-0">Wallet</h5>
+                  <div class="text-success fw-bold">₹250</div>
+                </div>
+              </div>
+
+              <div class="bg-light rounded p-3 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div style="max-width:65%;">
+                    <small class="text-muted">Your referral code</small>
+                    <h4 class="mb-0"> <span id="refCode" class="me-2">AMAL123</span>
+                      <button id="copyCodeBtn" class="btn btn-outline-primary btn-sm">Copy</button>
+                    </h4>
+                    <small class="text-muted">Or share your referral link</small>
+                    <div class="mt-2">
+                      <input id="refLink" class="form-control form-control-sm" readonly value="https://zipkart.example.com/signup?ref=AMAL123">
+                    </div>
+                  </div>
+                  <div class="text-center">
+                    <div class="mb-2">Share</div>
+                    <div class="d-flex gap-2 justify-content-end">
+                      <button class="btn btn-sm btn-outline-primary" id="shareBtn"><i class="fa-solid fa-share"></i> Share</button>
+                      <a id="tw" class="btn btn-sm btn-outline-info" href="#"><i class="fab fa-twitter"></i></a>
+                      <a id="wa" class="btn btn-sm btn-outline-success" href="#"><i class="fab fa-whatsapp"></i></a>
+                      <a id="fb" class="btn btn-sm btn-outline-primary" href="#"><i class="fab fa-facebook-f"></i></a>
+                    </div>
+                    <small class="text-muted d-block mt-2">Friends get signup bonus; you get credit on their first purchase.</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <h5>How it works</h5>
+                  <ol>
+                    <li>Share your code/link with friends.</li>
+                    <li>Friend signs up using your code.</li>
+                    <li>You receive reward after their first purchase.</li>
+                  </ol>
+                </div>
+                <div class="col-md-6">
+                  <h5>Benefits</h5>
+                  <ul>
+                    <li>Referral bonus credited to your wallet.</li>
+                    <li>Stackable with site promotions.</li>
+                    <li>View history below for details.</li>
+                  </ul>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="card shadow-sm mt-4">
+            <div class="card-body p-3">
+              <h5 class="mb-3">Referral History</h5>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Referred User</th>
+                      <th>Reward</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1</td>
+                      <td>friend1@example.com</td>
+                      <td>₹100</td>
+                      <td><span class="badge bg-success">Completed</span></td>
+                      <td>2026-02-01</td>
+                    </tr>
+                    <tr>
+                      <td>2</td>
+                      <td>friend2@example.com</td>
+                      <td>₹100</td>
+                      <td><span class="badge bg-warning text-dark">Pending</span></td>
+                      <td>2026-02-02</td>
+                    </tr>
+                    <tr>
+                      <td colspan="5" class="text-center text-muted">End of preview</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+      // Copy referral code
+      document.getElementById('copyCodeBtn').addEventListener('click', function(){
+        const code = document.getElementById('refCode').innerText.trim();
+        if(!code || code === '—') return;
+        navigator.clipboard.writeText(code).then(()=>{
+          Swal.fire({icon:'success', title:'Copied', text: 'Referral code copied to clipboard', timer:1200, showConfirmButton:false});
+        }).catch(()=>{
+          Swal.fire({icon:'error', title:'Error', text: 'Unable to copy'});
+        });
+      });
+
+      // Share using Web Share API if available
+      document.getElementById('shareBtn').addEventListener('click', function(){
+        const url = document.getElementById('refLink').value;
+        if (navigator.share) {
+          navigator.share({ title: 'Join ZipKart', text: 'Sign up using my referral!', url })
+            .catch(()=>{});
+          return;
+        }
+        navigator.clipboard.writeText(url).then(()=>{
+          Swal.fire({icon:'success', title:'Link Copied', text:'Referral link copied to clipboard', timer:1200, showConfirmButton:false});
+        });
+      });
+
+      (function(){
+        const url = encodeURIComponent(document.getElementById('refLink').value || window.location.href);
+        const text = encodeURIComponent('Join me on ZipKart — use my referral!');
+        document.getElementById('tw').href = `https://twitter.com/intent/tweet?url=${url}&text=${text}`;
+        document.getElementById('wa').href = `https://wa.me/?text=${text}%20${url}`;
+        document.getElementById('fb').href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+      })();
+    </script>
+
+    <!-- Bootstrap JS (CDN for standalone preview) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

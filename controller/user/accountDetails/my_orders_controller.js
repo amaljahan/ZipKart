@@ -56,58 +56,63 @@ const cancelOrder = async (req,res)=>{
         if (!order) {
             return res.status(404).json({ success: false, message: "Order not found" });
         }
-
-         const product = order.products.find(item=>{
-            return item.productId.toString() === productId
-         })
-
-         const cancelAmount = product.discountedPrice;
-
-
-        if (order.totalPrice <= 0) {//checking dividing by zero may cause 0 thats why this is using...
-            return res.status(400).json({ success: false, message: "Invalid total price" });
-        }
-        
-
-
-
-        product.stock += product.quantity
-        product.status = "Cancelled";
-        order.totalPrice -= cancelAmount
-        order.subtotal -= cancelAmount
-        order.deliveryCharge = order.subtotal < 500 ? 40 : 0;
-
-        const StatusCancelledNot =  order.products.filter((item)=>{
-            return item.status != "Cancelled";
-        })
-
-        if(StatusCancelledNot.length>=1){
-            order.status = order.status;
-        }else{
-            order.status = 'Cancelled';
-            order.subtotal = 0
-            order.totalPrice = 0
-            order.deliveryCharge = 0 
-        }
-
-        if(order.paymentMethod !== "COD"){
-            const wallet = await Wallet.findOne({user: userId})
-            if(!wallet){
-                res.status(400).json({success:false, message: "Wallet not found."})
-            }
-            wallet.balance += cancelAmount;
-            wallet.transactions.push({
-                amount: cancelAmount,
-                type: 'credit',
-                description:`Refund from cancelled item ${product.name} from Order ${order.orderId}`,
-                date: new Date(),
-            })
-            await wallet.save();
-        }
+        if( order.status !== "Out for Delivery"){
             
-            await Promise.all([product.save(), order.save()]);
-            return res.json({ success: true, message: 'Item cancelled successfully!' });
+                const product = order.products.find(item=>{
+                    return item.productId.toString() === productId
+                })
 
+                const cancelAmount = product.discountedPrice;
+
+
+                if (order.totalPrice <= 0) {//checking dividing by zero may cause 0 thats why this is using...
+                    return res.status(400).json({ success: false, message: "Invalid total price" });
+                }
+                
+
+
+
+                product.stock += product.quantity
+                product.status = "Cancelled";
+                order.totalPrice -= cancelAmount
+                order.subtotal -= cancelAmount
+                order.deliveryCharge = order.subtotal < 500 ? 40 : 0;
+
+                const StatusCancelledNot =  order.products.filter((item)=>{
+                    return item.status != "Cancelled";
+                })
+
+                if(StatusCancelledNot.length>=1){
+                    order.status = order.status;
+                }else{
+                    order.status = 'Cancelled';
+                    order.subtotal = 0
+                    order.totalPrice = 0
+                    order.deliveryCharge = 0 
+                }
+
+                if(order.paymentMethod !== "COD"){
+                    const wallet = await Wallet.findOne({user: userId})
+                    if(!wallet){
+                        res.status(400).json({success:false, message: "Wallet not found."})
+                    }
+                    wallet.balance += cancelAmount;
+                    wallet.transactions.push({
+                        amount: cancelAmount,
+                        type: 'credit',
+                        description:`Refund from cancelled item ${product.name} from Order ${order.orderId}`,
+                        date: new Date(),
+                    })
+                    await wallet.save();
+                }
+                    
+                    // await Promise.all([product.save(), order.save()]); //ivade product enn parayunnath orderinte sub model aan athayath orderinte ullil ullath athukondu product.save use aakiyal product mongodbyil save aagoola pagaram just order.save() koduthal mathi.
+                    await order.save()  ;
+                    return res.json({ success: true, message: 'Item cancelled successfully!' });
+
+        } else{
+            return res.status(400).json({ success: false, message: "Product can't be Cancelled at this stage." });  
+        }
     } catch (error) {
         console.log("Error of cancel order: ",error);
         res.status(500).json({message:"server error"})        

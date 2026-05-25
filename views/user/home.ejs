@@ -214,9 +214,18 @@
                                                         <div class="d-flex justify-content-between flex-lg-wrap">
                                                             <h5 class="text-danger text-decoration-line-through">100 ₹</h5>
                                                             <p class="text-dark fs-5 fw-bold mb-0">₹<%= product.price.toFixed(2) %> / <%= product.unit %></p>
-                                                            <a href="#" class="btn border border-secondary rounded-pill px-3 text-primary">
-                                                                <i class="fa fa-shopping-bag me-2 text-primary"></i> Add to cart
-                                                            </a>
+                                                                                        
+                                                            <div class="d-flex gap-2 mt-3">
+                                                                <button class="btn border border-secondary rounded-pill px-3 text-dark"
+                                                                        onclick="updateCart('<%= session.userId %>','<%= product._id %>', 1)">
+                                                                    <i class="fa fa-shopping-bag me-1 text-warning"></i> Add to cart
+                                                                </button>
+                                                                
+                                                                <button class="btn border border-secondary rounded-pill px-3 text-dark "
+                                                                        onclick="updateWishlist('<%= session.userId %>','<%= product._id %>')">
+                                                                    <i class="fa fa-heart me-1 text-danger"></i> Add to Wishlist
+                                                                </button>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -277,7 +286,7 @@
 
 <!-- ----------------------------------------------------------------fruits------------------------------------------------------------------------------------ -->
 
-                        <div id="tab-3" class="tab-pane fade show p-0">
+                        <!-- <div id="tab-3" class="tab-pane fade show p-0">
                             <div class="row g-4">
                                 <div class="col-lg-12">
                                     <div class="row g-4">
@@ -416,7 +425,7 @@
                     </div>
                 </div>      
             </div>
-        </div>
+        </div> -->
         <!-- Fruits Shop End-->
 
 
@@ -876,6 +885,111 @@
                 </div>
             </div>
         </div>
+
+
+<script>
+                                const updateCart = async (userId, productId, count) => {
+                                    try {
+                                        const response = await axios.patch(`/zipkart/user/${userId}/cart/update-cart?productId=${productId}&count=${count}`);
+                                
+                                        // Handle success
+                                        if (response.data.success) {
+                                            Swal.fire({
+                                                icon: "success",
+                                                title: "Added to Cart",
+                                                text: "Product added to cart successfully!",
+                                            });
+                                        } else {
+                                            // Handle failure (success: false from backend)
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Failed",
+                                                text: response.data.message || "Failed to update cart",
+                                            });
+                                        }
+                                    } catch (err) {
+                                        // Handle errors (axios handles status codes outside 2xx)
+                                        console.error("Error updating cart:", err);
+                                
+                                        if (!userId) {
+                                            // Handle session not found
+                                            Swal.fire({
+                                                icon: "warning",
+                                                title: "Not Logged In",
+                                                text: "You must be logged in to perform this action.",
+                                            });
+                                        } else if (err.response) {
+                                            // If there is a response from the server, handle it
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Error",
+                                                text: err.response.data.message || "Something went wrong",
+                                            });
+                                        } else {
+                                            // Handle network errors
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Network Error",
+                                                text: "Please check your internet connection and try again.",
+                                            });
+                                        }
+                                    }
+                                };
+
+
+
+
+
+                                const updateWishlist = async (userId, productId) => {
+                                    try {
+                                        const response = await axios.patch(`/zipkart/user/${userId}/wishlist/add-to-wishlist`, { productId });
+                                
+                                        // Handle success
+                                        if (response.data.success) {
+                                            Swal.fire({
+                                                icon: "success",
+                                                title: "Success",
+                                                text: "Product added to Wishlist successfully!",
+                                            });
+                                            console.log(response.data.cart); // Optional
+                                        } else {
+                                            // Handle failure (success: false from backend)
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Failed",
+                                                text: response.data.message || "Failed to update cart",
+                                            });
+                                        }
+                                    } catch (err) {
+                                        // Handle errors (axios handles status codes outside 2xx)
+                                        console.error("Error updating Wishlist:", err);
+                                
+                                        if (!userId) {
+                                            // Handle session not found
+                                            Swal.fire({
+                                                icon: "warning",
+                                                title: "Not Logged In",
+                                                text: "You must be logged in to perform this action.",
+                                            });
+                                        } else if (err.response) {
+                                            // If there is a response from the server, handle it
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Error",
+                                                text: err.response.data.message || "Something went wrong",
+                                            });
+                                        } else {
+                                            // Handle network errors
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Network Error",
+                                                text: "Please check your internet connection and try again.",
+                                            });
+                                        }
+                                    }
+                                };
+                                </script>
+
         <!-- Tastimonial End -->
 
         <%- include('partials/footer') %>

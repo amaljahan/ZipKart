@@ -315,28 +315,40 @@
             cancelButtonColor: '#3085d6',
             confirmButtonText: 'Yes, cancel it!'
         }).then((result) => {
+            console.log(result);
+            
             if (result.isConfirmed) {
                 axios.patch('/zipkart/user/accountDetails/view-order/<%= order.orderId %>/order/cancel', { productId })
                     .then((response) => {
-                        
-                        button.innerText = 'Cancelled';
-                        button.classList.add('btn-disabled');
-                        button.disabled = true;
+                                                
+                        if(response.data.success){
+                            button.innerText = 'Cancelled';
+                            button.classList.add('btn-disabled');
+                            button.disabled = true;
 
-                        Swal.fire(
-                            'Cancelled!',
-                            'Your order has been cancelled.',
-                            'success'
+                            Swal.fire(
+                                'Cancelled!',
+                                'Your order has been cancelled.',
+                                'success'
+                            ).then(()=>{
+                                window.location.reload()
+                            })
+                        }else{
+                            Swal.fire(
+                            'Error',
+                            response.data.message,
+                            'error'
                         );
+                        }
 
                     })
-                    .then(()=>{
-                        window.location.reload()
-                    })
+                    
                     .catch((error) => {
+                       
                         Swal.fire(
                             'Error',
-                            'Something went wrong. Please try again.',
+                            // 'Something went wrong. Please try again.',
+                            error.response.data.message,
                             'error'
                         );
                         console.error(error);

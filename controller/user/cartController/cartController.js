@@ -273,7 +273,7 @@ const updateCart = async (req, res) => {
         
         if (productIndex > -1) {
             const newQuantity = cart.products[productIndex].quantity + count;
-console.log("new Quantity : ", newQuantity);
+    console.log("new Quantity : ", newQuantity);
 
             if (newQuantity <= 0) {
                 cart.products.splice(productIndex, 1);
@@ -317,11 +317,11 @@ console.log("new Quantity : ", newQuantity);
     } catch (error) {
         console.error("Error updating cart:", error);
         return res.status(500).json({ success: false, message: "Server error" });
-    }
+    }  
 };
 
 const delete_from_cart = async (req,res)=>{
-    const userId = req.params.id;
+    const userId = req.params.id;  
     const productId = req.params.pid;    
     try{
         const result = await Carts.findOneAndUpdate(
