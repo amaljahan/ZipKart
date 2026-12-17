@@ -97,12 +97,12 @@
                                         <td><p class="mb-0 text-success">₹<%= product.productId.price.toFixed(2) %> / <%= product.productId.unit %></p></td>
                                         <td>
                                             <div class="input-group quantity align-items-center" style="width: 140px;">
-                                                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('<%= session.userId %>', '<%= product.productId._id %>', -1)">
+                                                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('<%= session.userId %>', '<%= product.productId._id %>', -1,'from plus and -')">
                                                     <i class="fa fa-minus"></i>
                                                 </button>
-                                                <input type="text" class="form-control text-center border" value="<%= product.quantity %>" 
+                                                <input type="number" class="form-control text-center border" value="<%= product.quantity %>" 
                                                        onchange="handleQuantityChange(this, '<%= product.productId._id %>', '<%= session.userId %>')">
-                                                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('<%= session.userId %>', '<%= product.productId._id %>', 1)">
+                                                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('<%= session.userId %>', '<%= product.productId._id %>', 1,'from plus and -')">
                                                     <i class="fa fa-plus"></i>
                                                 </button>
                                             </div>
@@ -270,14 +270,14 @@
         let updateTimeout; // Timeout for debouncing
     
         // Function to update the quantity of a product in the cart
-        async function updateQuantity(userId, productId, count) {
+        async function updateQuantity(userId, productId, count, location) {
             clearTimeout(updateTimeout); // Clear any existing timeout
     
             updateTimeout = setTimeout(async () => {
-                console.log("Update quantity clicked:", { count, productId, userId });
+                console.log("Update quantity clicked:", { count, productId, userId ,location});
     
                 try {
-                    const response = await axios.patch(`/zipkart/user/${userId}/cart/update-cart?productId=${productId}&count=${count}`);
+                    const response = await axios.patch(`/zipkart/user/${userId}/cart/update-cart?productId=${productId}&count=${count}&location=${location}`);
                     
                     if (response.data.success) {
                             window.location.reload();
@@ -319,8 +319,9 @@
 
         //for input field
         function handleQuantityChange(input, productId, userId) {
-            const previousValue = parseInt(input.getAttribute('data-prev-value')) || parseInt(input.defaultValue);
-            const currentValue = parseInt(input.value);
+            const previousValue = parseFloat(input.getAttribute('data-prev-value')) || parseInt(input.defaultValue);
+            const currentValue = parseFloat(input.value);
+console.log(previousValue,currentValue)
 
             if (isNaN(currentValue)) {
                 Swal.fire({
@@ -332,13 +333,25 @@
                 return;
             }
 
-            const count = currentValue - previousValue;
+            // const count = currentValue - previousValue;
+            const count = currentValue;
+
+
+
+
+
+
+
+
+
+
+
 
             // Update the previous value attribute for future changes
             input.setAttribute('data-prev-value', currentValue);
 
             // Call the updateQuantity function
-            updateQuantity(userId, productId, count);
+            updateQuantity(userId, productId, count, "manual");
         }
     
         // Function to remove a product from the cart

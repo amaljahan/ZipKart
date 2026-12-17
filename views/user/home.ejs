@@ -212,7 +212,7 @@
                                                         <% } %>
                                                         
                                                         <div class="d-flex justify-content-between flex-lg-wrap">
-                                                            <h5 class="text-danger text-decoration-line-through">100 ₹</h5>
+                                                            <h5 class="text-danger text-decoration-line-through">₹<%= (product.price *1.10).toFixed(2) %></h5>
                                                             <p class="text-dark fs-5 fw-bold mb-0">₹<%= product.price.toFixed(2) %> / <%= product.unit %></p>
                                                                                         
                                                             <div class="d-flex gap-2 mt-3">

@@ -1,0 +1,73 @@
+PROJECT: Zipkart
+GOAL: Finish core features, deploy, write README
+DEADLINE: 5-12-26, 05-01-27
+DEFINITION OF DONE: Core features work, no crashes, live link, README
+
+---------------------------------
+BROKEN (things that fail or give errors)
+---------------------------------
+[X] app broken when trying to send otp from password reset page and from signup too means otp verification completely failed..
+[ ] 
+[ ] 
+[ ] 
+[ ] 
+
+---------------------------------
+MISSING (features not built yet)
+---------------------------------
+[X] change the product measurements into decimal number fraction into floating point.(UPDATED IN SHOP PAGE, BUT THE CART PAGE IS UPDATING WITH THE PREVIOUS VALUE SO NEED TO CHANGE THAT THE UPDATING WITH THE PREVIOUS VALUE )
+[X] when trying to edit the address from checkout page after edit it is not comming back to the checkout page.
+[ ] Admin Dashboard need to set.
+[ ] password reset otp varification page is not loading css and js only showing html page.
+[ ] Delete account is not working.
+[ ] search button need to perform like throtling instead of directly entering it.
+[ ] add search button into Categories,Products,Orders,coupons,offers in Admin side.
+[ ] Make the home page search button work to search the food items.
+[ ] apply the filter using price in shop page.
+[ ]  gift box has 404 page
+[ ]  
+[ ]  
+
+---------------------------------
+POLISH (only after the above is done)
+---------------------------------
+[ ] zipkart/user/accountDetails/my-orders - in this page need to add pagination.
+[ ] pages needed to be fit to all screen.
+[ ] zipkart/user/accountDetails/view-order - Discount has a negative sign in this page detailed view.
+[ ] need to verify email first then password reset.
+[ ] zipkart/user/accountDetails/wallet - wallet money has too much decimals need to shrink into 2.
+[ ] 
+[ ] 
+[ ] 
+[ ] 
+
+---------------------------------
+DEPLOYMENT
+---------------------------------
+[ ] 
+[ ] 
+[ ] 
+[ ] 
+[ ] 
+
+---------------------------------
+README
+---------------------------------
+[ ] 
+[ ] 
+[ ] 
+[ ] 
+
+---------------------------------
+PROGRESS LOG
+---------------------------------
+Day 1: Ran the project, made this list
+        * find out product cant be measured in partial or quarterly values only exact complete value accepted.
+          So needed to change the measurements into 0.00 values.
+Day 2: Finished the app broken issue and otp sending issue, it is due to the google app password i updated the google app password now its working.
+Day 3: updated the shop page quantity converted it into the decimal floating value.
+Day 3: added a console log to view the previous and current value but cant made them print.
+Day 4: completed the measurement change into accepting floating points in Cart and detailed page.
+Day 5: fixed the page to rendering back to the checkout page after the editing the address.
+Day 3:
+Day 3:

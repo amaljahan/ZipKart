@@ -246,7 +246,12 @@
                         title: 'Success',
                         text: response.data.message || 'Address updated successfully!',
                     }).then(() => {
-                        window.location.href = '/zipkart/user/accountDetails/manage-addresses/all-addresses/<%=session.userId%>';
+
+                        const returnToCheckout = '<%=returnTo%>' === 'checkout' ;
+                        
+                        window.location.href = returnToCheckout
+                        ?'/zipkart/user/view-checkout'
+                        :'/zipkart/user/accountDetails/manage-addresses/all-addresses/<%=session.userId%>';
                     });
                 } else {
                     Swal.fire({

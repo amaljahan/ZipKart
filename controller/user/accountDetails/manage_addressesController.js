@@ -124,7 +124,11 @@ const get_edit_address = async(req,res)=>{
 
 
         
-        res.render('user/accountDetails/edit_address',{session:req.session,address}) 
+        res.render('user/accountDetails/edit_address',{
+            session:req.session,
+            address,
+            returnTo:req.query.returnTo
+        }) 
 
     }catch(err){
         console.log("Error: ",err);
