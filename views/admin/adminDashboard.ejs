@@ -1,3 +1,79 @@
+<%
+  // ---- Settings you may need to change (confirm in Step 1 of the guide) ----
+  const currency = '₹';                                   // change if your project uses another symbol
+  const orderDetailsBase = '/zipkart/admin/orders/ORDER_DETAILS_PATH/'; // TODO: replace with your real order-details route; the order id is added at the end
+  const ordersListUrl = '/zipkart/admin/orders/view-orders';
+
+  // ---- REAL DATA (commented out for now) ----
+  // These six values will come from dashboardController.js via res.render(...).
+  // While this preview block is active, they are NOT read from the controller.
+  //   range     : 'today' | '7d' | 'month'
+  //   cards     : { sales, orders, avgOrderValue, newCustomers }
+  //   chart     : [{ date, sales, orders }, ...]
+  //   recent    : [{ id, orderNumber, customerName, total, status, createdAt }, ...]
+  //   attention : [{ label, count }, ...]
+  //   lowStock  : [{ name, stock }, ...]  or null to hide the panel
+
+  // ===== DUMMY DATA: PREVIEW ONLY =====
+  // Delete everything from here to "END DUMMY DATA" when the controller sends real data.
+  const DUMMY = {
+    'today': {
+      cards: { sales: 18450, orders: 9, avgOrderValue: 2050, newCustomers: 3 },
+      chart: [
+        { date: '9 AM', sales: 1200, orders: 1 }, { date: '11 AM', sales: 3400, orders: 2 },
+        { date: '1 PM', sales: 2800, orders: 1 }, { date: '3 PM', sales: 4100, orders: 2 },
+        { date: '5 PM', sales: 3650, orders: 2 }, { date: '7 PM', sales: 3300, orders: 1 }
+      ]
+    },
+    '7d': {
+      cards: { sales: 126800, orders: 61, avgOrderValue: 2079, newCustomers: 22 },
+      chart: [
+        { date: '15 Dec', sales: 15200, orders: 7 }, { date: '16 Dec', sales: 18900, orders: 9 },
+        { date: '17 Dec', sales: 16400, orders: 8 }, { date: '18 Dec', sales: 21300, orders: 10 },
+        { date: '19 Dec', sales: 19800, orders: 9 }, { date: '20 Dec', sales: 17600, orders: 9 },
+        { date: '21 Dec', sales: 17600, orders: 9 }
+      ]
+    },
+    'month': {
+      cards: { sales: 482300, orders: 238, avgOrderValue: 2026, newCustomers: 87 },
+      chart: [
+        { date: '1-7 Dec', sales: 165200, orders: 78 }, { date: '8-14 Dec', sales: 190300, orders: 99 },
+        { date: '15-21 Dec', sales: 126800, orders: 61 }
+      ]
+    }
+  };
+  const range = ['today', '7d', 'month'].includes(locals.range) ? locals.range : '7d';
+  const cards = DUMMY[range].cards;
+  const chart = DUMMY[range].chart;
+  const recent = [
+    { id: '1048', orderNumber: '#ZK1048', customerName: 'Anjali R.', total: 2450, status: 'Delivered', createdAt: '2026-12-21T10:15:00' },
+    { id: '1047', orderNumber: '#ZK1047', customerName: 'Rahul M.', total: 1299, status: 'Pending', createdAt: '2026-12-21T09:40:00' },
+    { id: '1046', orderNumber: '#ZK1046', customerName: 'Sneha P.', total: 3980, status: 'Cancelled', createdAt: '2026-12-20T18:05:00' },
+    { id: '1045', orderNumber: '#ZK1045', customerName: 'Arjun K.', total: 899, status: 'Delivered', createdAt: '2026-12-20T14:30:00' },
+    { id: '1044', orderNumber: '#ZK1044', customerName: 'Meera S.', total: 5620, status: 'Shipped', createdAt: '2026-12-19T16:20:00' }
+  ];
+  const attention = [
+    { label: 'Pending', count: 4 },
+    { label: 'Cancel requested', count: 2 },
+    { label: 'Return requested', count: 1 }
+  ];
+  const lowStock = [
+    { name: 'Running shoes', stock: 2 },
+    { name: 'Cotton t-shirt', stock: 3 },
+    { name: 'Backpack', stock: 5 }
+  ];
+  // ===== END DUMMY DATA =====
+  const money = (n) => currency + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const statusClass = (s) => {
+    const v = String(s || '').toLowerCase();
+    if (/deliver|complete/.test(v)) return 'zk-ok';
+    if (/cancel|fail|return|reject/.test(v)) return 'zk-bad';
+    if (/pend|process|ship/.test(v)) return 'zk-warn';
+    return 'zk-neutral';
+  };
+  const ranges = [['today', 'Today'], ['7d', 'Last 7 days'], ['month', 'This month']];
+  const safeChart = JSON.stringify(chart || []).replace(/</g, '\\u003c');
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +83,40 @@
   <link rel="stylesheet" href="/css/admin/dashboard.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    .zk-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+    .zk-ranges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .zk-range { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 6px; color: #334155; text-decoration: none; font-size: 14px; background: #fff; }
+    .zk-range.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .zk-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .zk-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+    .zk-panel h3 { margin: 0 0 12px; font-size: 16px; }
+    .zk-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .zk-panel-head h3 { margin: 0; }
+    .zk-toggle { display: flex; gap: 6px; }
+    .zk-toggle button { padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
+    .zk-toggle button.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .zk-chart-box { position: relative; height: 280px; width: 100%; }
+    .zk-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .zk-table-wrap { overflow-x: auto; }
+    .zk-table { width: 100%; min-width: 520px; border-collapse: collapse; }
+    .zk-table th, .zk-table td { padding: 10px 8px; text-align: left; font-size: 14px; border-bottom: 1px solid #e2e8f0; }
+    .zk-panel .zk-table thead th { background: #2563eb; color: #ffffff; font-weight: 500; }
+    .zk-badge { padding: 2px 8px; border-radius: 6px; font-size: 12px; display: inline-block; }
+    .zk-ok { background: #dcfce7; color: #166534; }
+    .zk-bad { background: #fee2e2; color: #991b1b; }
+    .zk-warn { background: #fef3c7; color: #92400e; }
+    .zk-neutral { background: #e2e8f0; color: #334155; }
+    .zk-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+    .zk-row:last-child { border-bottom: 0; }
+    .zk-empty { color: #64748b; font-size: 14px; margin: 0; }
+    .zk-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .zk-links a { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; color: #1e293b; text-decoration: none; font-size: 14px; }
+    .zk-links a:hover, .zk-range:hover { background: #f1f5f9; }
+    .zk-range.active:hover { background: #2563eb; }
+    .zk-note { font-size: 12px; color: #64748b; margin: 6px 0 0; }
+  </style>
 </head>
 <body>
   <!-- Sidebar -->
@@ -31,138 +140,203 @@
 
   <!-- Main Content -->
   <main class="main-content">
-    <!-- Header -->
-    <!-- Header -->
-<header class="header">
-  <div class="dashboard-header">
-    <h1>Admin Dashboard</h1>
-  </div>
-  <div class="search-bar">
-    <input type="text" placeholder="Search products">
-  </div>
-  <div class="header-actions">
-    <div class="user-profile">John Doe</div>
-    <button class="logout">Logout</button>
-  </div>
-</header>
+    <header class="header">
+      <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+      </div>
+      <div class="header-actions">
+        <div class="user-profile">Admin</div>
+        <button class="logout">Logout</button>
+      </div>
+    </header>
 
+    <!-- Date range -->
+    <div class="zk-toolbar">
+      <div class="zk-ranges" role="group" aria-label="Date range">
+        <% ranges.forEach(function (r) { %>
+          <a class="zk-range <%= range === r[0] ? 'active' : '' %>" href="?range=<%= r[0] %>" <%= range === r[0] ? 'aria-current=page' : '' %>><%= r[1] %></a>
+        <% }) %>
+      </div>
+      <p class="zk-note" style="margin:0">Sales count only orders that meet the sales rule set in the controller.</p>
+    </div>
 
-    <!-- Key Metrics -->
-    <section class="metrics">
+    <!-- Summary cards -->
+    <section class="zk-metrics">
       <div class="metric">
-        <h4>Total Revenue</h4>
-        <p class="value">$97,458.20</p>
-        <p class="growth positive">+3.7%</p>
+        <h4>Sales</h4>
+        <p class="value"><%= money(cards.sales) %></p>
       </div>
       <div class="metric">
-        <h4>Total Orders</h4>
-        <p class="value">67,893</p>
-        <p class="growth negative">-1.2%</p>
+        <h4>Orders</h4>
+        <p class="value"><%= Number(cards.orders || 0).toLocaleString('en-IN') %></p>
       </div>
       <div class="metric">
-        <h4>New Customers</h4>
-        <p class="value">1,245</p>
-        <p class="growth positive">+5.4%</p>
+        <h4>Average order value</h4>
+        <p class="value"><%= money(cards.avgOrderValue) %></p>
+      </div>
+      <div class="metric">
+        <h4>New customers</h4>
+        <p class="value"><%= Number(cards.newCustomers || 0).toLocaleString('en-IN') %></p>
       </div>
     </section>
 
-    <!-- Sales Chart -->
-    <section class="chart-section">
-      <canvas id="salesChart"></canvas>
+    <!-- Sales and orders chart -->
+    <section class="zk-panel">
+      <div class="zk-panel-head">
+        <h3 id="zkChartTitle">Sales</h3>
+        <div class="zk-toggle" role="group" aria-label="Chart metric">
+          <button type="button" class="active" data-metric="sales">Sales</button>
+          <button type="button" data-metric="orders">Orders</button>
+        </div>
+      </div>
+      <% if (!chart || !chart.length) { %>
+        <p class="zk-empty">No sales in this period yet.</p>
+      <% } else { %>
+        <div class="zk-chart-box"><canvas id="salesChart" role="img" aria-label="Sales and order count by day"></canvas></div>
+      <% } %>
     </section>
 
-    <!-- Dashboard -->
-    <section class="dashboard">
-      <!-- Dashboard Header -->
-      
+    <!-- Recent orders -->
+    <section class="zk-panel">
+      <div class="zk-panel-head">
+        <h3>Recent orders</h3>
+        <a href="<%= ordersListUrl %>">View all orders</a>
+      </div>
+      <% if (!recent || !recent.length) { %>
+        <p class="zk-empty">No orders yet.</p>
+      <% } else { %>
+        <div class="zk-table-wrap">
+          <table class="zk-table">
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <% recent.forEach(function (o) { %>
+                <tr>
+                  <td><a href="<%= orderDetailsBase %><%= o.id %>"><%= o.orderNumber || o.id %></a></td>
+                  <td><%= o.customerName || '-' %></td>
+                  <td><%= o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-IN') : '-' %></td>
+                  <td><%= money(o.total) %></td>
+                  <td><span class="zk-badge <%= statusClass(o.status) %>"><%= o.status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
 
-      <!-- Metrics Cards -->
-      <div class="cards">
-        <div class="card metric-card">
-          <h3>$120,245</h3>
-          <p>Total Sales</p>
-        </div>
-        <div class="card metric-card">
-          <h3>$95,652</h3>
-          <p>Revenue</p>
-        </div>
-        <div class="card metric-card">
-          <h3>67,893</h3>
-          <p>Orders</p>
-        </div>
-        <div class="card metric-card">
-          <h3>42,328</h3>
-          <p>Visitors</p>
-        </div>
+    <!-- Attention and low stock -->
+    <section class="zk-grid-2">
+      <div class="zk-panel">
+        <h3>Needs attention</h3>
+        <% if (!attention || !attention.length) { %>
+          <p class="zk-empty">Nothing needs attention.</p>
+        <% } else { %>
+          <% attention.forEach(function (a) { %>
+            <div class="zk-row">
+              <a href="<%= ordersListUrl %>"><%= a.label %></a>
+              <strong><%= a.count %></strong>
+            </div>
+          <% }) %>
+        <% } %>
       </div>
 
-      <!-- Charts Section -->
-      <div class="charts-section">
-        <div class="chart">
-          <h3>Sales Overview</h3>
-          <div class="chart-placeholder">[Bar Chart Placeholder]</div>
+      <% if (lowStock) { %>
+        <div class="zk-panel">
+          <h3>Low stock</h3>
+          <% if (!lowStock.length) { %>
+            <p class="zk-empty">All products are well stocked.</p>
+          <% } else { %>
+            <% lowStock.forEach(function (p) { %>
+              <div class="zk-row"><span><%= p.name %></span><strong><%= p.stock %> left</strong></div>
+            <% }) %>
+          <% } %>
         </div>
-        <div class="chart">
-          <h3>Visitors by Location</h3>
-          <div class="chart-placeholder">[Map Placeholder]</div>
-        </div>
-      </div>
+      <% } %>
+    </section>
 
-      <!-- Statistics Section -->
-      <div class="statistics">
-        <div class="stat-box">
-          <h3>Total Sales</h3>
-          <div class="chart-placeholder">[Line Chart]</div>
-        </div>
-        <div class="stat-box">
-          <h3>Visitors</h3>
-          <div class="chart-placeholder">[Visitors Chart]</div>
-        </div>
+    <!-- Quick links -->
+    <section class="zk-panel">
+      <h3>Quick links</h3>
+      <div class="zk-links">
+        <a href="/zipkart/admin/orders/view-orders">Orders</a>
+        <a href="/zipkart/admin/products/view-products">Products</a>
+        <a href="/zipkart/admin/categories/view-category">Categories</a>
+        <a href="/zipkart/admin/coupons/view-coupons">Coupons</a>
+        <a href="/zipkart/admin/offers/view-offers">Offers</a>
+        <a href="/zipkart/admin/users/view-users">Users</a>
       </div>
     </section>
   </main>
 
-  <!-- Chart Script -->
+  <!-- Chart script -->
   <script>
-    const ctx = document.getElementById('salesChart').getContext('2d');
-    new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-        datasets: [
-          {
-            label: 'Revenue',
-            data: [12000, 15000, 14000, 18000, 17000, 20000, 22000, 19000, 25000, 24000, 21000, 23000],
-            backgroundColor: '#2563eb',
-          },
-          {
-            label: 'Orders',
-            data: [300, 400, 350, 450, 400, 500, 550, 480, 600, 580, 520, 560],
-            backgroundColor: '#cbd5e1',
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: { position: 'top' },
+    (function () {
+      const data = <%- safeChart %>;
+      const canvas = document.getElementById('salesChart');
+      if (!canvas || !data.length) return;
+
+      const currency = '<%= currency %>';
+      let metric = 'sales';
+      const colors = { sales: '#2563eb', orders: '#0f9d7a' };
+
+      const chart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: data.map(function (d) { return d.date; }),
+          datasets: [{ data: data.map(function (d) { return d.sales; }), backgroundColor: colors.sales, borderRadius: 4, maxBarThickness: 28 }]
         },
-        scales: {
-          y: { beginAtZero: true },
-        },
-      },
-    });
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (c) {
+                  return metric === 'sales'
+                    ? currency + Number(c.parsed.y).toLocaleString('en-IN')
+                    : c.parsed.y + ' orders';
+                }
+              }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+
+      function describe() {
+        canvas.setAttribute('aria-label',
+          (metric === 'sales' ? 'Sales' : 'Order count') + ' by day: ' +
+          data.map(function (d) { return d.date + ' ' + d[metric]; }).join(', '));
+      }
+
+      document.querySelectorAll('[data-metric]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          metric = btn.dataset.metric;
+          document.querySelectorAll('[data-metric]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          chart.data.datasets[0].data = data.map(function (d) { return d[metric]; });
+          chart.data.datasets[0].backgroundColor = colors[metric];
+          document.getElementById('zkChartTitle').textContent = metric === 'sales' ? 'Sales' : 'Order count';
+          chart.update();
+          describe();
+        });
+      });
+      describe();
+    })();
   </script>
 
   <!-- for logout button alerts -->
   <script>
     document.addEventListener('DOMContentLoaded', function() {
         const logoutButton = document.querySelector('.logout');
-        
+
         logoutButton.addEventListener('click', async function(e) {
             e.preventDefault();
-            
-            // Show confirmation dialog
+
             const result = await Swal.fire({
                 title: 'Are you sure?',
                 text: "You will be logged out of the system",
@@ -172,14 +346,11 @@
                 cancelButtonColor: '#d33',
                 confirmButtonText: 'Yes, logout'
             });
-            
-            // If user confirms logout
+
             if (result.isConfirmed) {
                 try {
-                    // Make logout request to backend
                     const response = await axios.post('/zipkart/admin/logout');
-                    
-                    // Show success message
+
                     await Swal.fire({
                         title: 'Success!',
                         text: response.data.message || 'Logged out successfully',
@@ -187,12 +358,10 @@
                         timer: 1500,
                         showConfirmButton: false
                     });
-                    
-                    // Redirect to login page
+
                     window.location.href = '/zipkart/admin/login';
-                    
+
                 } catch (error) {
-                    // Handle errors
                     Swal.fire({
                         title: 'Error!',
                         text: error.response?.data?.message || 'Something went wrong',
@@ -203,9 +372,6 @@
             }
         });
     });
-    </script>
+  </script>
 </body>
 </html>
-
-<!-- General Styles -->
-

@@ -17,14 +17,14 @@ MISSING (features not built yet)
 ---------------------------------
 [X] change the product measurements into decimal number fraction into floating point.(UPDATED IN SHOP PAGE, BUT THE CART PAGE IS UPDATING WITH THE PREVIOUS VALUE SO NEED TO CHANGE THAT THE UPDATING WITH THE PREVIOUS VALUE )
 [X] when trying to edit the address from checkout page after edit it is not comming back to the checkout page.
-[ ] Admin Dashboard need to set.
+[ ] Admin Dashboard need to set.(created a doc for step by step guidence in Claude)
 [ ] password reset otp varification page is not loading css and js only showing html page.
-[ ] Delete account is not working.
 [ ] search button need to perform like throtling instead of directly entering it.
 [ ] add search button into Categories,Products,Orders,coupons,offers in Admin side.
 [ ] Make the home page search button work to search the food items.
 [ ] apply the filter using price in shop page.
 [ ]  gift box has 404 page
+[ ] Delete account is not working.
 [ ]  
 [ ]  
 
@@ -32,7 +32,7 @@ MISSING (features not built yet)
 POLISH (only after the above is done)
 ---------------------------------
 [ ] zipkart/user/accountDetails/my-orders - in this page need to add pagination.
-[ ] pages needed to be fit to all screen.
+[ ] pages needed to be fit to all screen. need to make it Responsive
 [ ] zipkart/user/accountDetails/view-order - Discount has a negative sign in this page detailed view.
 [ ] need to verify email first then password reset.
 [ ] zipkart/user/accountDetails/wallet - wallet money has too much decimals need to shrink into 2.
